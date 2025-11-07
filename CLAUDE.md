@@ -2,6 +2,17 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## 👋 Quick Start for Damara
+
+**NEW USER?** Read **DAMARA-QUICK-START.md** first! It has:
+- How to get back to Claude if disconnected
+- Terminal commands cheatsheet
+- Git commands reference
+- Troubleshooting tips
+- Quick reference card
+
+**RETURNING TO THIS PROJECT?** Read this file (CLAUDE.md) to understand the full architecture.
+
 ## Project Overview
 
 Ask Buddy is a family-friendly AI chatbot that helps people discover local places in their city. The project is **transitioning from Voiceflow to Claude AI** for conversational intelligence, while maintaining Google Places API integration for location data.
