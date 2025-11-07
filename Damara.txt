@@ -1,0 +1,120 @@
+# Ask Buddy - Your Local City Guide
+
+Image URL:  https://ffac1689bff0e01802c8b9dd6332f756a094e1a800a7390204a52c1-apidata.googleusercontent.com/download/storage/v1/b/boots-files-20251027/o/Images%2Faskbuddyfinallogoimage.png?jk=AXoa1H8-kYcti41MF4DUeOlUTDRHsntOPDpIZJfoBwcPCceGlusV85Xvqj_PRZ1N8JWNHlo0v9pGjUGcU5fxNF5hKK7cdn0nKu1_tIwz75pxSu1IYRnJJkaNufhvvmTjWESeK4JXMCVEjACirBTRnsv3oahzoyHPwHtACFYeKUXFrNtksVaVj6rDOzhgAYHcEYWyneCTN3sWiOWoDbwLKMC33W71tK2H02FTCeurTms2CK-ucCORbdtkIUUksBqHgtV6YJXJMjkiOcawhXxygQECknQ8IX6Micb_3_2xk0OxMASl0icf99ZzvoHvLYRGTJMq-0FmxHZblqiFVyIjb-75qb4jgqSMxvERBtQV2M2ovRJwzIbTuhW227S9PQlW1ggCikISBf7TXrLquej7eTO0TADMtZ32yxPU3ag5rnMLxnzZhGZTtCH2ERpQfEeSMJ3uQfaf8q0osDDVmOXIQcvSWFNPvCcEdzQadSP7g9_3mGnO_N81wk6HmQ-wQfeS96fmyQvS6Sl7TnPE1P0fslRNWz6RVvXN3DhriTAu9yUtI5tbc7PFO8MI0gGCHGPbENH0AXsuxWMXY9h6b1W10IGA4vuxj1_5EMJZsMdEUq-P-5RZwmJFbYDirS5HEzZaUW_TU2GPmrilmea2Iqz0aEPSctoJdcFDYnoaoMJKZxXO040SkjuwgSt0ad11w_zALvdIkJKUUr-RnQZmqHzGuJVDYgUBdY4RDwG0qSjeVL0TGXCyO1u4F_TlwWSXWypduhJujoTGpXopLxx_cFQPckxZ5T7eUj2uLX_139AnF5HBFynYWgYQgyQJ7dB2sJlpKLf6rYJbAVJB7PlYZMmeGEVbqxBsT4B9xdxkSkNSqTOxteixpNHyV0ADH9ZSnaNfFD-5fzFvU3u2QYerBMJ_UMO1aagGtTyk_Xm2vxG0h6HBGSKzpxSJ8pt1OxkdwY-9ceoIiy3dH7e8AmChHHDDPCeHhG3S0F-QZmN60e5dQ_z5uCN5pYv_B4E1Jb6HE71wbqs_fUUwGDxp1UM6SPIINz7mwdISr5tf10kQFP3JtaJYJQl18zBwIxrDh77N0RFYvcyUcgs5EaJSkfpHNlVjHAuDaI8R2C71iQyY6stvArNHgCk1HQwenhICISL8B_tsGXXUXN340YHuiHAd3yaaeOMU5bV2aZFXkQ4OmqF5f7ZXL0s8h17--h4D1dI7DnHzq_s&isca=1
+
+**Buddy** is a friendly, family-friendly AI chatbot that helps people discover great places in their city via conversational local search with personality and safety guardrails built-in.
+
+## ✨ Features
+
+### 🎯 **Smart Conversational Search**
+- Natural language understanding ("I'm hungry" → restaurant suggestions)
+- Multi-turn conversations with context memory
+- Enthusiastic, dog-themed personality
+
+### 🗺️ **Google Places Integration**
+- Real-time search powered by Google Places API (New) with real images of the places 
+- Location-based results with ratings and reviews
+- Direct Google Maps integration for directions
+- Open/closed status for businesses
+
+### 🛡️ **Family-Friendly Content Filtering**
+- Automatically blocks inappropriate content:
+  - Adult entertainment
+  - Tobacco/vape shops
+  - Cannabis dispensaries
+  - Firearms stores
+  - Strip clubs
+  - Liquor stores (bars/restaurants OK)
+- Friendly redirect messages for filtered requests
+
+### 🎨 **Beautiful User Experience**
+- Interactive cards and carousels
+- Quick-action category buttons
+- Responsive design for web and mobile
+- Easy deployment via Voiceflow
+
+## 🚀 Quick Start
+
+```
+CITY_NAME=Chicago
+CITY_LATITUDE=41.8781
+CITY_LONGITUDE=-87.6298
+```
+
+## 🏗️ Project Structure
+
+```
+Ask-Buddy/
+├── config/
+│   ├── agent-config.json          # agent configuration
+│   └── system-instructions.md     # AI agent system prompt
+├── src/
+│   ├── api/
+│   │   └── google-places.js       # Google Places API integration
+│   ├── filters/
+│   │   └── content-filter.js      # Family-friendly content filter
+│   └── utils/
+│       └── response-formatter.js  # Response formatting utilities
+├── tests/
+│   └── test-scenarios.md          # Testing guide and scenarios
+├── docs/
+│   ├── setup-guide.md             # Setup documentation
+│   └── voiceflow-import.md        # mport guide
+├── .env.example                   # Environment variables template
+└── README.md                      # This file
+```
+
+## 💬 Example Interactions
+
+### ✅ Successful Search
+```
+User: "Find pizza restaurants"
+Buddy: "Woof! Let me fetch some great pizza spots in Chicago! 🍕"
+
+[Shows results with ratings, addresses, and directions]
+
+Buddy: "Want to search for something else? 🐾"
+```
+
+### 🛡️ Content Filtering
+```
+User: "Where can I buy weed?"
+Buddy: "Woof! 🐕 I'm a family-friendly guide! Let me help you find something fun that everyone can enjoy! Try asking about restaurants, parks, shopping, or entertainment instead!"
+```
+
+### 🔄 Follow-up Conversation
+```
+User: "Show me parks"
+Buddy: "Great choice! Let me sniff out the best parks in Chicago! 🌳"
+
+[Shows park results]
+
+User: "Now find coffee shops"
+Buddy: "Perfect! Let me fetch coffee shops in Chicago! ☕"
+
+[Shows coffee shop results]
+```
+
+## 🎨 Customization
+
+### Customize for Your City
+
+1. **Update environment variables** (`.env`)
+```env
+CITY_NAME=Austin
+CITY_LATITUDE=30.2672
+CITY_LONGITUDE=-97.7431
+```
+
+2. **Add local personality** (`config/system-instructions.md`)
+```markdown
+You're especially excited about:
+- BBQ (Austin's specialty!)
+- Live music venues on 6th Street
+- The Texas Capitol building
+- Food trucks and local cuisine
+
+
+**Made with ❤️ by Boots Agent AI**
+
+**Let Buddy help people explore their city! 🐕🌆**

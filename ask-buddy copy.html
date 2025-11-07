@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ask Buddy - Your Local City Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            padding: 30px;
+            text-align: center;
+        }
+
+        .buddy-logo {
+            width: 100px;
+            height: 100px;
+            background: #fff;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+            border: 4px solid #fff;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .header h1 {
+            color: #1a1a2e;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #1a1a2e;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .chat-container {
+            height: 400px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f3f4f6;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .message.buddy {
+            flex-direction: row;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .message-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: #fbbf24;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            line-height: 1.5;
+            font-size: 14px;
+        }
+
+        .message.buddy .message-content {
+            background: #fbbf24;
+            color: #1a1a2e;
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user .message-content {
+            background: #1a1a2e;
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .place-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            color: #1a1a2e;
+        }
+
+        .place-card h3 {
+            margin-bottom: 8px;
+            color: #1a1a2e;
+        }
+
+        .place-card p {
+            font-size: 13px;
+            margin-bottom: 5px;
+            color: #4b5563;
+        }
+
+        .place-card .rating {
+            color: #fbbf24;
+            font-weight: bold;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            padding: 20px;
+            background: #fff;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        #userInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 25px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        #userInput:focus {
+            border-color: #fbbf24;
+        }
+
+        #sendBtn {
+            padding: 12px 24px;
+            background: #fbbf24;
+            color: #1a1a2e;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        #sendBtn:hover {
+            background: #f59e0b;
+        }
+
+        #sendBtn:disabled {
+            background: #d1d5db;
+            cursor: not-allowed;
+        }
+
+        .category-buttons {
+            padding: 15px 20px;
+            background: #fff;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .category-btn {
+            padding: 8px 16px;
+            background: #f3f4f6;
+            border: 2px solid #e5e7eb;
+            border-radius: 20px;
+            font-size: 13px;
+            color: #1a1a2e;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .category-btn:hover {
+            background: #fef3c7;
+            border-color: #fbbf24;
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 10px;
+            color: #6b7280;
+            font-style: italic;
+            font-size: 13px;
+        }
+
+        .typing-indicator.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="buddy-logo">🐕</div>
+            <h1>Ask Buddy!</h1>
+            <p>Your Official Local City Guide! Just ask me what you're looking for & I'll fetch it in a snap!</p>
+        </div>
+
+        <div class="category-buttons">
+            <button class="category-btn" onclick="quickSearch('restaurants')">🍽️ Restaurants</button>
+            <button class="category-btn" onclick="quickSearch('coffee shops')">☕ Coffee</button>
+            <button class="category-btn" onclick="quickSearch('parks')">🌳 Parks</button>
+            <button class="category-btn" onclick="quickSearch('shopping')">🛍️ Shopping</button>
+            <button class="category-btn" onclick="quickSearch('entertainment')">🎭 Entertainment</button>
+        </div>
+
+        <div class="chat-container" id="chatContainer">
+            <div class="message buddy">
+                <div class="message-avatar">🐕</div>
+                <div class="message-content">
+                    Woof! 🐕 Hi! I'm Buddy, your local city guide! Ask me about restaurants, coffee shops, parks, or anything you want to find in Chicago!
+                </div>
+            </div>
+        </div>
+
+        <div class="typing-indicator" id="typingIndicator">
+            Buddy is fetching results...
+        </div>
+
+        <div class="input-container">
+            <input type="text" id="userInput" placeholder="Ask anything..." onkeypress="handleKeyPress(event)">
+            <button id="sendBtn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = 'AIzaSyDZwn99OYVKnLcq8j3FA4g4dKFs4lSxoXE';
+        const CITY_NAME = 'Chicago';
+        const CITY_LAT = 41.8781;
+        const CITY_LNG = -87.6298;
+
+        // Family-friendly content filter
+        const BANNED_KEYWORDS = [
+            'adult', 'tobacco', 'vape', 'vaping', 'dispensary', 'cannabis',
+            'marijuana', 'weed', 'pot', 'firearms', 'guns', 'weapons',
+            'strip club', 'liquor store', 'smoke shop', '18+', '21+',
+            'nightclub', 'casino', 'bar'
+        ];
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function quickSearch(category) {
+            document.getElementById('userInput').value = `Find ${category} in ${CITY_NAME}`;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            // Add user message to chat
+            addMessage(message, 'user');
+            input.value = '';
+
+            // Check for banned content
+            const lowerMessage = message.toLowerCase();
+            const hasBannedContent = BANNED_KEYWORDS.some(keyword => lowerMessage.includes(keyword));
+
+            if (hasBannedContent) {
+                setTimeout(() => {
+                    addMessage("Woof! 🐕 I'm a family-friendly guide! Let me help you find something fun that everyone can enjoy! Try asking about restaurants, parks, shopping, or entertainment instead!", 'buddy');
+                }, 500);
+                return;
+            }
+
+            // Show typing indicator
+            const typingIndicator = document.getElementById('typingIndicator');
+            typingIndicator.classList.add('active');
+
+            // Search Google Places
+            try {
+                const results = await searchPlaces(message);
+                typingIndicator.classList.remove('active');
+
+                if (results && results.length > 0) {
+                    addMessage(`🎉 Here are ${results.length} great options I found!`, 'buddy');
+                    results.forEach(place => {
+                        addPlaceCard(place);
+                    });
+                    addMessage("Want to search for something else? 🐾", 'buddy');
+                } else {
+                    addMessage("Hmm, I couldn't find anything matching that. 🤔 Try asking differently! For example: 'Find pizza restaurants' or 'Show me parks nearby'", 'buddy');
+                }
+            } catch (error) {
+                typingIndicator.classList.remove('active');
+                addMessage("Oops! I had trouble fetching that information. Please try again! 🐕", 'buddy');
+                console.error('Error:', error);
+            }
+        }
+
+        async function searchPlaces(query) {
+            const url = 'https://places.googleapis.com/v1/places:searchText';
+            
+            const requestBody = {
+                textQuery: `${query} in ${CITY_NAME}`,
+                locationBias: {
+                    circle: {
+                        center: {
+                            latitude: CITY_LAT,
+                            longitude: CITY_LNG
+                        },
+                        radius: 5000
+                    }
+                },
+                maxResultCount: 5
+            };
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Goog-Api-Key': API_KEY,
+                    'X-Goog-FieldMask': 'places.displayName,places.formattedAddress,places.rating,places.userRatingCount,places.googleMapsUri,places.currentOpeningHours'
+                },
+                body: JSON.stringify(requestBody)
+            });
+
+            const data = await response.json();
+            return data.places || [];
+        }
+
+        function addMessage(text, sender) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = sender === 'buddy' ? '🐕' : '👤';
+            
+            const content = document.createElement('div');
+            content.className = 'message-content';
+            content.textContent = text;
+            
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(content);
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function addPlaceCard(place) {
+            const chatContainer = document.getElementById('chatContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message buddy';
+            
+            const avatar = document.createElement('div');
+            avatar.className = 'message-avatar';
+            avatar.textContent = '🐕';
+            
+            const card = document.createElement('div');
+            card.className = 'message-content';
+            
+            const placeCard = document.createElement('div');
+            placeCard.className = 'place-card';
+            
+            const rating = place.rating ? `⭐ ${place.rating}` : 'No rating';
+            const reviewCount = place.userRatingCount ? `(${place.userRatingCount} reviews)` : '';
+            const openStatus = place.currentOpeningHours?.openNow ? '🟢 Open Now' : '🔴 Closed';
+            
+            placeCard.innerHTML = `
+                <h3>${place.displayName.text}</h3>
+                <p class="rating">${rating} ${reviewCount}</p>
+                <p>📍 ${place.formattedAddress}</p>
+                <p>${openStatus}</p>
+                ${place.googleMapsUri ? `<p><a href="${place.googleMapsUri}" target="_blank" style="color: #fbbf24; font-weight: bold;">Get Directions 🗺️</a></p>` : ''}
+            `;
+            
+            card.appendChild(placeCard);
+            messageDiv.appendChild(avatar);
+            messageDiv.appendChild(card);
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+    </script>
+</body>
+</html>

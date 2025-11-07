@@ -1,0 +1,595 @@
+{
+  "version": "1.0.0",
+  "projectName": "Ask Buddy - City Guide",
+  "description": "Real-time local city guide with Google Places API integration",
+  "settings": {
+    "platform": "webchat",
+    "nlp": "voiceflow",
+    "hasKnowledgeBase": true
+  },
+  "variables": [
+    {
+      "name": "city_name",
+      "type": "text",
+      "defaultValue": "Valparaiso",
+      "description": "Name of the city for this deployment"
+    },
+    {
+      "name": "venue_name",
+      "type": "text",
+      "defaultValue": "",
+      "description": "Venue name if venue deployment"
+    },
+    {
+      "name": "deployment_type",
+      "type": "text",
+      "defaultValue": "city",
+      "description": "city | venue | campus | hospital"
+    },
+    {
+      "name": "search_radius",
+      "type": "number",
+      "defaultValue": 5000,
+      "description": "Search radius in meters"
+    },
+    {
+      "name": "city_lat",
+      "type": "number",
+      "defaultValue": 41.4839,
+      "description": "City center latitude"
+    },
+    {
+      "name": "city_lng",
+      "type": "number",
+      "defaultValue": -87.0611,
+      "description": "City center longitude"
+    },
+    {
+      "name": "google_api_key",
+      "type": "text",
+      "defaultValue": "YOUR_GOOGLE_PLACES_API_KEY",
+      "description": "Google Places API key"
+    },
+    {
+      "name": "search_query",
+      "type": "text",
+      "defaultValue": "",
+      "description": "User's search input"
+    },
+    {
+      "name": "search_category",
+      "type": "text",
+      "defaultValue": "",
+      "description": "food | drinks | shopping | events | info"
+    },
+    {
+      "name": "min_rating",
+      "type": "number",
+      "defaultValue": 0,
+      "description": "Minimum rating filter"
+    },
+    {
+      "name": "open_now",
+      "type": "boolean",
+      "defaultValue": false,
+      "description": "Filter for open now"
+    },
+    {
+      "name": "places_results",
+      "type": "array",
+      "defaultValue": [],
+      "description": "Google Places API results"
+    },
+    {
+      "name": "filtered_results",
+      "type": "array",
+      "defaultValue": [],
+      "description": "Filtered family-friendly results"
+    },
+    {
+      "name": "show_sponsor_page",
+      "type": "boolean",
+      "defaultValue": false,
+      "description": "Show sponsor welcome screen"
+    },
+    {
+      "name": "sponsor_name",
+      "type": "text",
+      "defaultValue": "Pepsi",
+      "description": "Sponsor company name"
+    },
+    {
+      "name": "sponsor_logo_url",
+      "type": "text",
+      "defaultValue": "",
+      "description": "URL to sponsor logo"
+    },
+    {
+      "name": "content_filtered",
+      "type": "boolean",
+      "defaultValue": false,
+      "description": "Flag if content was filtered"
+    }
+  ],
+  "flows": {
+    "START": {
+      "name": "Welcome & Initialize",
+      "description": "Main entry point with welcome screen",
+      "blocks": [
+        {
+          "id": "start_block",
+          "type": "start",
+          "nextBlock": "check_sponsor_display"
+        },
+        {
+          "id": "check_sponsor_display",
+          "type": "if",
+          "condition": "{show_sponsor_page} == true",
+          "ifTrue": "sponsor_welcome",
+          "ifFalse": "main_welcome"
+        },
+        {
+          "id": "sponsor_welcome",
+          "type": "card",
+          "data": {
+            "title": "Welcome to {venue_name}!",
+            "imageUrl": "https://storage.googleapis.com/buddy-assets/buddy-logo-large.png",
+            "description": "**ASK Buddy!®**\\n\\nWelcome to:\\n[Venue Logo Placeholder]\\n\\n**Sponsored By:**\\n{sponsor_name}",
+            "buttons": [
+              {
+                "label": "Our Sponsors",
+                "action": "path",
+                "payload": "show_sponsors"
+              },
+              {
+                "label": "Find Fun Things To Do!",
+                "action": "path",
+                "payload": "main_welcome"
+              },
+              {
+                "label": "Explore Our Community!",
+                "action": "path",
+                "payload": "main_welcome"
+              }
+            ]
+          },
+          "nextBlock": "wait_for_input"
+        },
+        {
+          "id": "main_welcome",
+          "type": "card",
+          "data": {
+            "title": "Let's Explore {city_name}!",
+            "subtitle": "Your City. Your Guide. Your Buddy.",
+            "imageUrl": "https://storage.googleapis.com/buddy-assets/buddy-logo-large.png",
+            "description": "**ASK Buddy!®**\\n\\nHi I'm Buddy! Your **Official Local City Guide!** Just ask me what you're looking for & I'll fetch it in a snap!",
+            "buttons": [
+              {
+                "label": "Latest City Info",
+                "action": "intent",
+                "payload": "city_info"
+              },
+              {
+                "label": "Find Fun Events",
+                "action": "intent",
+                "payload": "find_events"
+              },
+              {
+                "label": "What Can I Ask Buddy?",
+                "action": "path",
+                "payload": "show_menu"
+              }
+            ]
+          },
+          "nextBlock": "show_conversation_prompt"
+        },
+        {
+          "id": "show_conversation_prompt",
+          "type": "text",
+          "data": {
+            "message": "ASK me what type of things you want to find! (Find Food & Drinks, Find Shopping, or an Event! Don't forget I can also provide any type of info on your city as well!",
+            "delay": 1000
+          },
+          "nextBlock": "wait_for_input"
+        },
+        {
+          "id": "show_menu",
+          "type": "card",
+          "data": {
+            "title": "Here are a Few Types of Items I Can Fetch!",
+            "subtitle": "Just ASK!",
+            "imageUrl": "https://storage.googleapis.com/buddy-assets/buddy-avatar.png",
+            "description": "**Local Info**\\n• Restaurants\\n• Places to Stay\\n• Local Events\\n• Places to Party\\n• Local Amusements\\n• Nature Trails & Hikes\\n• Local Entertainment\\n• Art, History & Museum\\n\\n**Venue Info** (if applicable)\\n• Venue Food & Drinks\\n• Venue Bathrooms\\n• Venue Shopping\\n• Venue Activities\\n• Venue Events & Schedule",
+            "buttons": [
+              {
+                "label": "CLOSE & GO",
+                "action": "path",
+                "payload": "wait_for_input"
+              }
+            ]
+          },
+          "nextBlock": "wait_for_input"
+        },
+        {
+          "id": "wait_for_input",
+          "type": "capture",
+          "variable": "search_query",
+          "nextBlock": "route_query"
+        }
+      ]
+    },
+    "QUERY_ROUTER": {
+      "name": "Query Router & Intent Detection",
+      "description": "Routes user queries to appropriate handlers",
+      "blocks": [
+        {
+          "id": "route_query",
+          "type": "ai_set",
+          "data": {
+            "instruction": "Analyze the user's query: '{search_query}'. Determine:\\n1. Is this a search for places (food, shopping, events, activities) or general city information?\\n2. Extract any rating requirements (e.g., '4 star', 'highly rated')\\n3. Extract if they want 'open now' or specific time\\n4. Categorize as: 'place_search' or 'city_info'\\n5. If place_search, extract search type: food, drinks, shopping, events, entertainment",
+            "variables": [
+              {
+                "name": "query_type",
+                "description": "place_search or city_info"
+              },
+              {
+                "name": "search_category",
+                "description": "food, drinks, shopping, events, entertainment, lodging"
+              },
+              {
+                "name": "min_rating",
+                "description": "Extract number from phrases like '4 star' or 'highly rated' (4+)"
+              },
+              {
+                "name": "open_now",
+                "description": "true if user mentions 'open now' or 'open'"
+              }
+            ]
+          },
+          "nextBlock": "check_query_type"
+        },
+        {
+          "id": "check_query_type",
+          "type": "if",
+          "condition": "{query_type} == 'city_info'",
+          "ifTrue": "query_knowledge_base",
+          "ifFalse": "content_filter_check"
+        }
+      ]
+    },
+    "CONTENT_FILTER": {
+      "name": "Family-Friendly Content Filter",
+      "description": "Guardrails to block inappropriate content",
+      "blocks": [
+        {
+          "id": "content_filter_check",
+          "type": "code",
+          "data": {
+            "code": "// Family-friendly content filter\\nconst bannedKeywords = [\\n  'adult', 'tobacco', 'vape', 'vaping', 'dispensary', 'cannabis',\\n  'marijuana', 'weed', 'pot', 'firearms', 'guns', 'weapons', \\n  'strip club', 'gentlemen\\\\'s club', 'liquor store', 'smoke shop',\\n  '18+', '21+', 'adults only', 'bar', 'nightclub', 'casino'\\n];\\n\\nconst query = vars.search_query.toLowerCase();\\nlet filtered = false;\\n\\nfor (const keyword of bannedKeywords) {\\n  if (query.includes(keyword)) {\\n    filtered = true;\\n    break;\\n  }\\n}\\n\\nvars.content_filtered = filtered;\\n\\nreturn filtered ? 'filtered' : 'safe';"
+          },
+          "paths": [
+            {
+              "label": "filtered",
+              "nextBlock": "filtered_message"
+            },
+            {
+              "label": "safe",
+              "nextBlock": "call_google_places_api"
+            }
+          ]
+        },
+        {
+          "id": "filtered_message",
+          "type": "text",
+          "data": {
+            "message": "Woof! 🐕 I'm a family-friendly guide! Let me help you find something fun that everyone can enjoy! Try asking about restaurants, shopping, parks, or events!",
+            "delay": 1000
+          },
+          "nextBlock": "wait_for_input"
+        }
+      ]
+    },
+    "GOOGLE_PLACES_API": {
+      "name": "Google Places API Integration",
+      "description": "Search and fetch places with images",
+      "blocks": [
+        {
+          "id": "call_google_places_api",
+          "type": "api",
+          "data": {
+            "method": "POST",
+            "url": "https://places.googleapis.com/v1/places:searchText",
+            "headers": {
+              "Content-Type": "application/json",
+              "X-Goog-Api-Key": "{google_api_key}",
+              "X-Goog-FieldMask": "places.id,places.displayName,places.formattedAddress,places.rating,places.userRatingCount,places.priceLevel,places.photos,places.currentOpeningHours,places.googleMapsUri,places.types,places.businessStatus"
+            },
+            "body": {
+              "textQuery": "{search_query} in {city_name}",
+              "locationBias": {
+                "circle": {
+                  "center": {
+                    "latitude": "{city_lat}",
+                    "longitude": "{city_lng}"
+                  },
+                  "radius": "{search_radius}"
+                }
+              },
+              "maxResultCount": 10
+            },
+            "mapping": {
+              "places_results": "{{response.places}}"
+            }
+          },
+          "onSuccess": "filter_results",
+          "onError": "api_error_handler"
+        },
+        {
+          "id": "api_error_handler",
+          "type": "text",
+          "data": {
+            "message": "Oops! I had trouble fetching that information. Let me try again, or you can ask me something else! 🐕",
+            "delay": 1000
+          },
+          "nextBlock": "wait_for_input"
+        },
+        {
+          "id": "filter_results",
+          "type": "code",
+          "data": {
+            "code": "// Post-API content filtering\\nconst results = vars.places_results || [];\\n\\n// Banned place types from Google Places API\\nconst bannedTypes = [\\n  'liquor_store', 'casino', 'night_club', 'bar', \\n  'tobacco_shop', 'adult_entertainment', 'gun_shop'\\n];\\n\\nconst filtered = results.filter(place => {\\n  // Filter by types\\n  if (place.types) {\\n    const hasBannedType = place.types.some(type => \\n      bannedTypes.includes(type)\\n    );\\n    if (hasBannedType) return false;\\n  }\\n  \\n  // Filter by name keywords\\n  const name = (place.displayName?.text || '').toLowerCase();\\n  const bannedInName = ['dispensary', 'vape', 'smoke', 'liquor', 'bar & grill'];\\n  if (bannedInName.some(word => name.includes(word))) {\\n    return false;\\n  }\\n  \\n  // Only include if business is operational\\n  if (place.businessStatus !== 'OPERATIONAL') {\\n    return false;\\n  }\\n  \\n  return true;\\n});\\n\\nvars.filtered_results = filtered;\\nvars.result_count = filtered.length;\\n\\nreturn filtered.length > 0 ? 'has_results' : 'no_results';"
+          },
+          "paths": [
+            {
+              "label": "has_results",
+              "nextBlock": "display_results"
+            },
+            {
+              "label": "no_results",
+              "nextBlock": "no_results_message"
+            }
+          ]
+        },
+        {
+          "id": "no_results_message",
+          "type": "text",
+          "data": {
+            "message": "Hmm, I couldn't find anything matching that. 🤔 Try asking differently or tell me what type of place you're looking for!\\n\\nFor example: \\"Find pizza restaurants\\" or \\"Show me parks nearby\\"",
+            "delay": 1500
+          },
+          "nextBlock": "wait_for_input"
+        }
+      ]
+    },
+    "DISPLAY_RESULTS": {
+      "name": "Display Search Results",
+      "description": "Show carousel of places with images",
+      "blocks": [
+        {
+          "id": "display_results",
+          "type": "carousel",
+          "data": {
+            "source": "{filtered_results}",
+            "cardTemplate": {
+              "imageUrl": "{{item.photos[0].name ? 'https://places.googleapis.com/v1/' + item.photos[0].name + '/media?maxWidthPx=800&key=' + vars.google_api_key : 'https://storage.googleapis.com/buddy-assets/placeholder.png'}}",
+              "title": "{{item.displayName.text}}",
+              "subtitle": "⭐ {{item.rating || 'No rating'}} ({{item.userRatingCount || 0}} reviews) • {{item.priceLevel ? '$'.repeat(item.priceLevel) : '💵'}}",
+              "description": "{{item.formattedAddress}}\\n\\n{{item.currentOpeningHours?.openNow ? '🟢 Open Now' : '🔴 Closed'}}",
+              "buttons": [
+                {
+                  "label": "Get Directions 🗺️",
+                  "action": "url",
+                  "url": "{{item.googleMapsUri}}"
+                },
+                {
+                  "label": "Call",
+                  "action": "url",
+                  "url": "tel:{{item.phoneNumber}}"
+                }
+              ]
+            }
+          },
+          "nextBlock": "results_followup"
+        },
+        {
+          "id": "results_followup",
+          "type": "text",
+          "data": {
+            "message": "Here are {result_count} great options! 🎉\\n\\nWant to search for something else, or need more info about {city_name}?",
+            "delay": 1000,
+            "buttons": [
+              {
+                "label": "Search Again",
+                "action": "path",
+                "payload": "wait_for_input"
+              },
+              {
+                "label": "Refine Results",
+                "action": "path",
+                "payload": "refine_search"
+              },
+              {
+                "label": "City Info",
+                "action": "intent",
+                "payload": "city_info"
+              }
+            ]
+          },
+          "nextBlock": "wait_for_input"
+        },
+        {
+          "id": "refine_search",
+          "type": "text",
+          "data": {
+            "message": "Sure! What would you like to refine?\\n\\n• \\"Only 4+ star ratings\\"\\n• \\"Open now\\"\\n• \\"Under $20\\"\\n• Or ask me anything specific!",
+            "delay": 1000
+          },
+          "nextBlock": "wait_for_input"
+        }
+      ]
+    },
+    "KNOWLEDGE_BASE": {
+      "name": "City Information Queries",
+      "description": "Handle city info questions via KB",
+      "blocks": [
+        {
+          "id": "query_knowledge_base",
+          "type": "knowledge_base",
+          "data": {
+            "query": "{search_query}",
+            "sources": [
+              "city_events",
+              "city_information",
+              "venue_info"
+            ],
+            "maxResults": 3,
+            "mapping": {
+              "kb_answer": "{{response.answer}}",
+              "kb_sources": "{{response.sources}}"
+            }
+          },
+          "onSuccess": "display_kb_answer",
+          "onNoAnswer": "kb_no_answer"
+        },
+        {
+          "id": "display_kb_answer",
+          "type": "text",
+          "data": {
+            "message": "{kb_answer}\\n\\n💡 Want to know more? Just ask!",
+            "delay": 1500,
+            "buttons": [
+              {
+                "label": "Find Places Nearby",
+                "action": "path",
+                "payload": "wait_for_input"
+              },
+              {
+                "label": "Events",
+                "action": "intent",
+                "payload": "find_events"
+              }
+            ]
+          },
+          "nextBlock": "wait_for_input"
+        },
+        {
+          "id": "kb_no_answer",
+          "type": "text",
+          "data": {
+            "message": "I don't have that specific information yet, but you can check the official {city_name} website! 🌐\\n\\nOr ask me to find places like restaurants, shops, or activities!",
+            "delay": 1500
+          },
+          "nextBlock": "wait_for_input"
+        }
+      ]
+    },
+    "INTENTS": {
+      "name": "Predefined Intents",
+      "description": "Button-triggered flows",
+      "blocks": [
+        {
+          "id": "city_info_intent",
+          "type": "set",
+          "data": {
+            "search_query": "What information is available about {city_name}?"
+          },
+          "nextBlock": "query_knowledge_base"
+        },
+        {
+          "id": "find_events_intent",
+          "type": "set",
+          "data": {
+            "search_query": "upcoming events in {city_name}"
+          },
+          "nextBlock": "query_knowledge_base"
+        },
+        {
+          "id": "show_sponsors_intent",
+          "type": "card",
+          "data": {
+            "title": "Our Amazing Sponsors!",
+            "description": "Thank you to our sponsors who make Ask Buddy possible:\\n\\n**{sponsor_name}**\\n[Logo]\\n\\nThese local businesses support our community!",
+            "buttons": [
+              {
+                "label": "Back to Buddy",
+                "action": "path",
+                "payload": "main_welcome"
+              }
+            ]
+          },
+          "nextBlock": "wait_for_input"
+        }
+      ]
+    }
+  },
+  "knowledgeBase": {
+    "documents": [
+      {
+        "name": "city_events",
+        "description": "City events calendar and happenings",
+        "sourceType": "url",
+        "sourceUrl": "[CITY_EVENTS_URL]",
+        "updateFrequency": "daily"
+      },
+      {
+        "name": "city_information",
+        "description": "General city information, services, contact",
+        "sourceType": "url",
+        "sourceUrl": "[CITY_WEBSITE_URL]",
+        "updateFrequency": "weekly"
+      },
+      {
+        "name": "venue_info",
+        "description": "Venue-specific information if applicable",
+        "sourceType": "manual",
+        "content": "Add venue details here"
+      }
+    ]
+  },
+  "intents": [
+    {
+      "name": "city_info",
+      "utterances": [
+        "city info",
+        "tell me about the city",
+        "what's happening in {city_name}",
+        "city news",
+        "local information"
+      ],
+      "flowTarget": "city_info_intent"
+    },
+    {
+      "name": "find_events",
+      "utterances": [
+        "events",
+        "what's happening",
+        "things to do",
+        "activities",
+        "upcoming events"
+      ],
+      "flowTarget": "find_events_intent"
+    },
+    {
+      "name": "find_food",
+      "utterances": [
+        "food",
+        "restaurant",
+        "eat",
+        "dining",
+        "pizza",
+        "burgers",
+        "sushi"
+      ],
+      "flowTarget": "route_query"
+    },
+    {
+      "name": "show_sponsors",
+      "utterances": [
+        "sponsors",
+        "who sponsors this",
+        "partners"
+      ],
+      "flowTarget": "show_sponsors_intent"
+    }
+  ]
+}

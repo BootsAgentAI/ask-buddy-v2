@@ -1,0 +1,45 @@
+# Environment variables (NEVER commit these!)
+.env
+.env.local
+.env.txt
+.env.*.local
+
+# Local working files with API keys
+*-LOCAL.html
+*-local.html
+
+# API Keys and secrets
+*-key.txt
+*-Key.txt
+*API*.txt
+Ask-Buddy-OpenAI-Key.txt
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Node modules (if you add npm later)
+node_modules/
+npm-debug.log*
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build outputs
+dist/
+build/
+
+# Security - explicitly block credential files
+*.pem
+*.key
+*.cert
+credentials.json
