@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#fbbf24">
+    <meta name="description" content="Ask Buddy - Your AI-powered local city guide with personalized recommendations">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Ask Buddy - AI City Guide</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-container">
+            <h1 class="welcome-title">Welcome to<br><span class="city-name" id="cityName">Your City</span>!</h1>
+
+            <div class="buddy-logo-welcome">
+                <div class="buddy-icon">🐕</div>
+            </div>
+
+            <h2 class="ask-buddy-title">ASK Buddy!®</h2>
+
+            <p class="welcome-description">
+                Hi I'm Buddy! Your <strong>AI-Powered Local City Guide!</strong> I learn your preferences and give you personalized recommendations. Just ask!
+            </p>
+
+            <button class="primary-btn" id="startBtn">
+                Get Started
+                <span class="btn-icon">→</span>
+            </button>
+
+            <div class="features-list">
+                <div class="feature">✨ Personalized recommendations</div>
+                <div class="feature">🗺️ Real-time local info</div>
+                <div class="feature">❤️ Save your favorites</div>
+                <div class="feature">🎯 Smart suggestions</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Onboarding Screen -->
+    <div class="onboarding-screen hidden" id="onboardingScreen">
+        <div class="onboarding-container">
+            <div class="buddy-icon-small">🐕</div>
+            <h2 class="onboarding-title">Let's Get to Know You!</h2>
+            <p class="onboarding-subtitle">Help me personalize your experience</p>
+
+            <div class="preference-section">
+                <label class="preference-label">Your Name (optional)</label>
+                <input type="text" id="userName" placeholder="What should I call you?" class="preference-input">
+            </div>
+
+            <div class="preference-section">
+                <label class="preference-label">Dietary Preferences</label>
+                <div class="chip-container" id="dietaryChips">
+                    <button class="chip" data-value="vegetarian">🥗 Vegetarian</button>
+                    <button class="chip" data-value="vegan">🌱 Vegan</button>
+                    <button class="chip" data-value="gluten-free">🌾 Gluten-Free</button>
+                    <button class="chip" data-value="halal">🕌 Halal</button>
+                    <button class="chip" data-value="kosher">✡️ Kosher</button>
+                </div>
+            </div>
+
+            <div class="preference-section">
+                <label class="preference-label">Interests</label>
+                <div class="chip-container" id="interestChips">
+                    <button class="chip" data-value="food">🍽️ Food</button>
+                    <button class="chip" data-value="shopping">🛍️ Shopping</button>
+                    <button class="chip" data-value="entertainment">🎬 Entertainment</button>
+                    <button class="chip" data-value="outdoor">🌳 Outdoor</button>
+                    <button class="chip" data-value="culture">🎨 Culture</button>
+                    <button class="chip" data-value="nightlife">🌃 Nightlife</button>
+                </div>
+            </div>
+
+            <div class="preference-section">
+                <label class="preference-label">Price Range</label>
+                <div class="chip-container" id="priceChips">
+                    <button class="chip" data-value="budget">💰 Budget</button>
+                    <button class="chip" data-value="moderate">💰💰 Moderate</button>
+                    <button class="chip" data-value="upscale">💰💰💰 Upscale</button>
+                    <button class="chip" data-value="any">🌟 Any</button>
+                </div>
+            </div>
+
+            <button class="primary-btn" id="savePreferencesBtn">
+                Continue
+                <span class="btn-icon">→</span>
+            </button>
+
+            <button class="skip-btn" id="skipBtn">Skip for now</button>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container hidden" id="appContainer">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-left">
+                <div class="buddy-avatar">
+                    <div class="buddy-icon-header">🐕</div>
+                </div>
+                <div class="header-text">
+                    <h1>Buddy</h1>
+                    <p id="headerSubtitle">Your AI Guide</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <button class="icon-btn" id="profileBtn" title="Profile">
+                    <span>👤</span>
+                </button>
+                <button class="icon-btn" id="favoritesBtn" title="Favorites">
+                    <span>❤️</span>
+                </button>
+                <button class="icon-btn" id="qrBtn" title="QR Code">
+                    <span>📱</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Proactive Suggestions Banner -->
+        <div class="suggestions-banner hidden" id="suggestionsBanner">
+            <div class="suggestions-content">
+                <span class="suggestions-icon">✨</span>
+                <span class="suggestions-text" id="suggestionsText">Loading suggestions...</span>
+            </div>
+            <button class="close-banner-btn" id="closeSuggestionsBtn">×</button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions" id="quickActions">
+            <!-- Dynamic quick action buttons will be inserted here -->
+        </div>
+
+        <!-- Chat Area -->
+        <div class="chat-area" id="chatArea">
+            <div class="message buddy">
+                <div class="avatar-small">
+                    <div class="buddy-icon-tiny">🐕</div>
+                </div>
+                <div class="text-bubble">
+                    <span id="initialGreeting">Hey there! I'm Buddy, your AI city guide! What are you looking for today?</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-indicator hidden" id="typingIndicator">
+            <div class="avatar-small">
+                <div class="buddy-icon-tiny">🐕</div>
+            </div>
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <!-- Input Area -->
+        <div class="input-area">
+            <input type="text" id="userInput" placeholder="Ask me anything..." autocomplete="off">
+            <button id="sendBtn">
+                <span class="send-icon">➤</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="modal hidden" id="profileModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Your Profile</h2>
+                <button class="close-modal-btn" data-modal="profileModal">×</button>
+            </div>
+            <div class="modal-body" id="profileContent">
+                <!-- Profile content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Favorites Modal -->
+    <div class="modal hidden" id="favoritesModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Your Favorites ❤️</h2>
+                <button class="close-modal-btn" data-modal="favoritesModal">×</button>
+            </div>
+            <div class="modal-body" id="favoritesContent">
+                <p class="empty-state">No favorites yet! Save places you love.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code Modal -->
+    <div class="modal hidden" id="qrModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Share Ask Buddy 📱</h2>
+                <button class="close-modal-btn" data-modal="qrModal">×</button>
+            </div>
+            <div class="modal-body qr-body">
+                <p>Scan to access on mobile</p>
+                <div id="qrCodeContainer" class="qr-code-container">
+                    <div class="loader"></div>
+                </div>
+                <p class="qr-url" id="qrUrl"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/js/app.js" type="module"></script>
+</body>
+</html>
