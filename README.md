@@ -82,14 +82,6 @@ CITY_LONGITUDE=-87.6298
 ```
 
 
-## 📚 Documentation
-
-| Document | Description |
-|----------|-------------|
-| [Setup Guide](docs/setup-guide.md) | Complete setup and deployment guide |
-| [Voiceflow Import](docs/voiceflow-import.md) | Step-by-step Voiceflow configuration |
-| [Test Scenarios](tests/test-scenarios.md) | Comprehensive testing checklist |
-
 ## 🏗️ Project Structure
 
 ```
@@ -289,11 +281,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - **Anthropic Claude** for AI capabilities
 - **Bootstrap Agent AI** for development
 
-## 📞 Support
-
-- 📖 [Documentation](docs/)
-- 🐛 [Report Issues](https://github.com/BootsAgentAI/Ask-Buddy/issues)
-- 💬 [Discussions](https://github.com/BootsAgentAI/Ask-Buddy/discussions)
 
 ## 🗺️ Roadmap
 
